@@ -1,0 +1,15 @@
+services:
+  gradio:
+    build: .
+    ports:
+      - "7860:7860"
+    env_file:
+      - .env
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1          # GPU 1개 할당
+              capabilities: [gpu]

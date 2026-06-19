@@ -1,16 +1,13 @@
-import os
 import gradio as gr
-from openai import OpenAI
+import os
 
-# Secrets에서 자동으로 환경변수로 주입됩니다.
-client = OpenAI()  # OPENAI_API_KEY 환경변수를 자동으로 읽습니다.
+def greet(name):
+    return f"안녕하세요, {name}님!"
 
-def chat(message):
-    response = client.chat.completions.create(
-        model="gpt-4o",
-        messages=[{"role": "user", "content": message}],
+demo = gr.Interface(fn=greet, inputs="text", outputs="text")
+
+if __name__ == "__main__":
+    demo.launch(
+        server_name="0.0.0.0",  # 외부 접근 허용 (필수!)
+        server_port=int(os.getenv("PORT", 7860)),
     )
-    return response.choices[0].message.content
-
-demo = gr.Interface(fn=chat, inputs="text", outputs="text")
-demo.launch()
