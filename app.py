@@ -1,15 +1,20 @@
 import gradio as gr
+from transformers import pipeline
 
-def greet(name: str) -> str:
-    return f"안녕하세요, {name}님!"
+# 모델은 앱 시작 시 한 번만 로드
+classifier = pipeline("image-classification", model="google/vit-base-patch16-224")
 
-demo = gr.Interface(fn=greet, inputs="text", outputs="text")
+def classify_image(image):
+    results = classifier(image)
+    # {'ant': 0.998, 'bee': 0.001, ...} 형식으로 변환
+    return {r["label"]: r["score"] for r in results}
 
-demo.launch(
-    server_name="0.0.0.0",    # 로컬 네트워크 전체에서 접근 허용
-    server_port=8080,          # 포트 8080 사용
-    auth=("admin", "1234"),    # 기본 인증 설정
-    share=False,               # 공개 링크 비활성화
-    inbrowser=True,            # 실행 시 브라우저 자동 열기
-    debug=True,                # 디버그 모드 (오류 상세 출력)
+demo = gr.Interface(
+    fn=classify_image,
+    inputs=gr.Image(type="pil", label="이미지 업로드"),
+    outputs=gr.Label(num_top_classes=5, label="분류 결과"),
+    title="이미지 분류기",
+    description="이미지를 업로드하면 1000가지 카테고리 중 가능성 높은 5개를 보여줍니다.",
 )
+
+demo.launch()
