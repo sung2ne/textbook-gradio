@@ -1,24 +1,16 @@
+import os
 import gradio as gr
-from transformers import pipeline
+from openai import OpenAI
 
-classifier = pipeline("image-classification", model="google/vit-base-patch16-224")
+# Secrets에서 자동으로 환경변수로 주입됩니다.
+client = OpenAI()  # OPENAI_API_KEY 환경변수를 자동으로 읽습니다.
 
-def classify_image(image):
-    results = classifier(image)
-    return {r["label"]: r["score"] for r in results}
+def chat(message):
+    response = client.chat.completions.create(
+        model="gpt-4o",
+        messages=[{"role": "user", "content": message}],
+    )
+    return response.choices[0].message.content
 
-demo = gr.Interface(
-    fn=classify_image,
-    inputs=gr.Image(type="pil", label="이미지 업로드"),
-    outputs=gr.Label(num_top_classes=5, label="분류 결과"),
-    title="이미지 분류기",
-    description="이미지를 업로드하면 1000가지 카테고리 중 가능성 높은 5개를 보여줍니다.",
-    examples=[
-        ["examples/cat.jpg"],
-        ["examples/dog.jpg"],
-        ["examples/car.jpg"],
-    ],
-    cache_examples=True,
-)
-
+demo = gr.Interface(fn=chat, inputs="text", outputs="text")
 demo.launch()
